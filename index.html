@@ -4,114 +4,451 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- ▼ ブラウザのタブに出る名前 -->
-  <title>澤井恭平 | ポートフォリオ</title>
+  <title>あなたの名前 | ポートフォリオ</title>
 
-  <!-- ここから </style> までは見た目の設定です。最初は触らなくて大丈夫です -->
+  <!-- フォント（Zen Maru Gothic）の読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+
+  <!-- ここから </style> までは見た目の設定です。-->
   <style>
     :root {
-      --bg: #f6f7f5;
-      --card: #ffffff;
-      --text: #1d2624;
-      --sub: #586662;
-      --line: #d5dcd8;
-      --accent: #00B3ce; /* リンクなどの色。ここを変えると印象が変わります */
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #3a483f;
-        --card: #1d2523;
-        --text: #e8eeeb;
-        --sub: #a3b1ac;
-        --line: #34403c;
-        --accent: #6fd0bd;
-      }
+      /* ▼ 色の設定。ここを変えると全体の印象が変わります */
+      --bg: #143f36;                     /* 背景の深緑 */
+      --glass: rgba(5, 10, 9, 0.8);      /* 黒いガラス。最後の数字を1に近づけるほど透けなくなります */
+      --edge: rgba(144, 212, 198, 0.2);  /* ガラスのふち */
+      --text: #edf4f0;                   /* 文字 */
+      --sub: #a9beb4;                    /* 補足の文字 */
+      --accent: #8fd9b6;                 /* リンクなど */
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--bg); }
     body {
       margin: 0;
-      background: var(--bg);
       color: var(--text);
-      font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
-      line-height: 1.8;
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif;
+      font-weight: 500;
+      font-size: 17px;
+      line-height: 1.9;
     }
-    header, main, footer { max-width: 800px; margin: 0 auto; padding: 0 20px; }
-    header { padding-top: 64px; padding-bottom: 16px; }
-    h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.3; }
-    h2 { margin: 48px 0 16px; font-size: 1.3rem; }
-    h3 { margin: 0 0 8px; font-size: 1.1rem; }
-    p { margin: 0 0 12px; }
+    /* ガラスの向こうの、ぼんやりした明かり */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(236, 201, 128, .42) 0, transparent 13%),
+        radial-gradient(circle at 66% 34%, rgba(122, 205, 164, .38) 0, transparent 18%),
+        radial-gradient(circle at 12% 24%, rgba(76, 160, 122, .45) 0, transparent 26%),
+        radial-gradient(circle at 30% 82%, rgba(98, 186, 144, .34) 0, transparent 22%),
+        radial-gradient(circle at 92% 76%, rgba(58, 138, 104, .5) 0, transparent 28%),
+        linear-gradient(#0f3529, #0a231c);
+    }
     a { color: var(--accent); }
-    .sub { color: var(--sub); }
-    .work {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    p { margin: 0 0 1em; }
+    .wrap { width: min(100% - 40px, 1040px); margin-inline: auto; }
+
+    /* 黒いガラスのパネル */
+    .glass {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .3);
     }
-    .work img { display: block; width: 100%; height: auto; border-radius: 4px; margin-bottom: 16px; }
-    footer { padding-top: 32px; padding-bottom: 48px; color: var(--sub); font-size: 0.9rem; }
+    .glass > * { position: relative; z-index: 1; }
+    .glass > canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      opacity: .5;           /* 文字のあるパネルの水滴の濃さ */
+      pointer-events: none;
+    }
+    .hero > canvas { opacity: 1; }
+
+    /* メニュー */
+    nav { position: sticky; top: 0; z-index: 10; background: #071812; }
+    nav .wrap { display: flex; gap: 24px; overflow-x: auto; }
+    nav a {
+      padding: 12px 0;
+      color: var(--text);
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: border-color .2s;
+    }
+    nav a:hover { border-color: var(--accent); }
+
+    /* 一番上の部分 */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 460px;
+      /* 左右と上のすき間をなくして、画面の幅いっぱいに広げる */
+      padding: 48px max(20px, (100% - 1040px) / 2);
+      border-width: 0 0 1px;
+      border-radius: 0;
+    }
+    h1, h2, h3 { font-weight: 700; }
+    h1, h2 { letter-spacing: .04em; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.3rem, 6.5vw, 4.2rem);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      text-shadow: 0 2px 16px #000;
+      animation: rise .8s ease-out both;
+    }
+    .hero p { margin: 0; font-size: 1.1rem; text-shadow: 0 1px 10px #000; animation: rise .8s .15s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+
+    /* 各セクション */
+    section { padding-top: 80px; }
+    h2 { margin: 0 0 24px; font-size: 1.8rem; line-height: 1.4; }
+    h3 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.5; }
+    .panel { padding: 28px; }
+    .panel p:last-child { margin-bottom: 0; }
+
+    /* 自己紹介のパネル */
+    .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .about .wide { grid-column: 1 / -1; }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .skills li { padding: 4px 16px; background: #071812; border: 1px solid var(--edge); border-radius: 4px; }
+
+    /* 作品（2列） */
+    .works { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .thumb {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      /* 画像がないときに出る色 */
+      background: linear-gradient(160deg, #2b6650, #123a2d);
+    }
+    .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .work { display: block; color: inherit; text-decoration: none; }
+    .more { color: var(--accent); font-weight: 700; }
+    .body { padding: 24px; }
+    .body p:last-child { margin-bottom: 0; }
+    .meta { color: var(--sub); font-size: 0.92rem; }
+
+    footer { padding: 72px 0 32px; color: var(--sub); font-size: 0.9rem; }
+    footer p { margin: 0; }
+
+    /* スクロールすると、ふわっと出る動き */
+    .js .show { opacity: 0; transform: translateY(24px); transition: opacity .6s ease-out, transform .6s ease-out; }
+    .js .show.on { opacity: 1; transform: none; }
+
+    /* 作品にカーソルを合わせると少し拡大（1.03 を大きくすると、より拡大します） */
+    .js .work.show.on { transition: opacity .6s ease-out, transform .3s ease-out, border-color .3s; }
+    .js .work.show.on:focus-visible { transform: scale(1.03); border-color: var(--accent); }
+    @media (hover: hover) {
+      .js .work.show.on:hover { transform: scale(1.03); border-color: var(--accent); }
+    }
+
+    /* スマホ用 */
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .hero { min-height: 380px; padding-block: 32px; }
+      section { padding-top: 60px; }
+      .about { grid-template-columns: 1fr; gap: 16px; }
+      .works { grid-template-columns: 1fr; }  /* スマホでも2列にするなら、この行を消します */
+      .panel, .body { padding: 20px; }
+    }
+
+    /* 端末で「動きを減らす」を設定している人には、動きを止める */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <header>
+  <nav aria-label="メニュー">
+    <div class="wrap">
+      <a href="#about">自己紹介</a>
+      <a href="#works">公開中の作品</a>
+      <a href="#contact">Git</a>
+    </div>
+  </nav>
+
+  <header class="hero glass">
     <!-- ▼ 名前と肩書き -->
     <h1>澤井恭平</h1>
-    <p class="sub">ゲームプログラマー</p>
+    <p>札幌デザイン＆テクノロジー専門学校 ゲームプログラマー専攻2年</p>
   </header>
 
-  <main>
-    <h2>自己紹介</h2>
-    <!-- ▼ 自己紹介文 -->
-    <p>札幌デザイン&テクノロジー専門学校 ゲームプログラマー専攻2年の澤井恭平です。<br>
-      普段は主にC#を使ってゲームを作っていて、最近はclaude codeなどのAIを活用してます。<br>
-      好きなゲームのジャンルはリズムゲームで、趣味でモデリングをしています！<br>
-    </p>
+  <div class="wrap">
 
-    <h2>技能</h2>
-    <!-- ▼ 1行につき1つ。<li>〜</li> の行を増やしたり消したりできます -->
-    <ul>
-      <li>使用しているゲームエンジン:Unity</li>
-      <li>使用言語:C#</li>
-      <li>今まで制作した作品数:10作品</li>
-      <li>イベントの参加歴:SGC 2025,Unity1Week 2025,学内ゲームジャム 2025・2026</li>
-    </ul>
+    <main>
 
-    <h2>公開中の作品</h2>
+      <section id="about">
+        <h2 class="show">自己紹介</h2>
+        <div class="about">
+          <!-- ▼ 自己紹介文。改行したいところに <br> を入れます -->
+          <div class="panel glass wide show">
+            <p>札幌デザイン&テクノロジー専門学校 ゲームプログラマー専攻2年の澤井恭平です。<br>
+              普段は主にC#を使ってゲームを作っていて、最近はclaude codeなどのAIを活用してます。<br>
+              好きなゲームのジャンルはリズムゲームで、趣味でモデリングをしています！<br>
+            </p>
+          </div>
+          <!-- ▼ 小さいパネル。見出しと文章を自由に変えられます -->
+          <div class="panel glass show">
+            <h3>主な使用言語</h3>
+            <p>C#(Unity)</p>
+          </div>
+          <div class="panel glass show">
+            <h3>イベントの参加歴</h3>
+            <li>SGC 2025</li>
+            <li>Unity1Week 2025</li>
+            <li>学内ゲームジャム 2025・2026</li>
+          </div>
+          <div class="panel glass show">
+            <h3>サブスキル</h3>
+            <p>3Dモデルのリギング(blender)</p>
+          </div>
+        </div>
+      </section>
 
-    <!-- ▼▼ 作品1つ分 ここから ▼▼ -->
-    <div class="work">
-      <!-- 画像を出すときは、画像もアップロードして、次の行の両端の矢印記号を消します -->
-      <img src="morehit2_ss1.png" alt="作品のゲーム画面">
-      <img src="morehit2_ss2.png" alt="作品のゲーム画面">
-      <h3>作品名:MoreHit2(Unity1Week 2025)</h3>
-      <p class="sub">制作期間：一週間 ／ 担当：プログラム</p>
-      <p>とにかく爽快感を得たい方に向けたゲームになります！</p>
-      <!-- リンクを出すときは、https://example.com を動画などのURLに変えて、次の行の両端の矢印記号を消します -->
-      <p><a href="https://unityroom.com/games/morehit2">プレイはこちら！（Unityroomのページに飛びます。）</a></p>
-    </div>
-    <!-- ▲▲ 作品1つ分 ここまで ▲▲ 増やすときは、この範囲をコピーして下に貼り付けます -->
+      <section id="works">
+        <h2 class="show">公開中の作品</h2>
+        <div class="works">
 
-     <!-- ▼▼ 作品1つ分 ここから ▼▼ -->
-    <div class="work">
-      <!-- 画像を出すときは、画像もアップロードして、次の行の両端の矢印記号を消します -->
-      <img src="genkai_ai_ss1.png" alt="作品のゲーム画面">
-      <img src="genkai_ai_ss2.png" alt="作品のゲーム画面">
-      <h3>限界AIマネジメント（学内ゲームジャム 2026）</h3>
-      <p class="sub">制作期間：3日間 ／ 担当：プログラム</p>
-      <p>AIを使用して業務効率（業績）を上げつつ、AIに依存して自分で考える能力を衰えさせないようにうまくコントロールしてゴールを目指すゲームです！</p>
-      <!-- リンクを出すときは、https://example.com を動画などのURLに変えて、次の行の両端の矢印記号を消します -->
-      <p><a href="https://unityroom.com/games/genkai_ai">プレイはこちら！（Unityroomのページに飛びます。）</a></p>
-    </div>
-    <!-- ▲▲ 作品1つ分 ここまで ▲▲ 増やすときは、この範囲をコピーして下に貼り付けます -->
+          <!-- ▼▼ 作品1つ分 ここから ▼▼ -->
+          <!-- 次の行の https://example.com を、動画や作品ページのURLに変えます。パネル全体がリンクになります -->
+          <a class="work glass show" href="https://unityroom.com/games/morehit2">
+            <div class="thumb">
+              <!-- 画像を出すときは、画像もアップロードして、次の行の両端の矢印記号を消します -->
+              <img src="morehit2_ss1.png" alt="morehit2_ss2.png">
+            </div>
+            <div class="body">
+              <h3>MORE HIT2(Unity1Week 2025)</h3>
+              <p class="meta">制作期間：一週間<br>担当：プログラム</p>
+              <p>とにかく爽快感を得たい方に向けたアクションゲームになります！</p>
+              <p class="more">プレイはこちら！(Unityroom)</p>
+            </div>
+          </a>
+          <!-- ▲▲ 作品1つ分 ここまで ▲▲ 増やすときはコピーして下に貼り付け、いらない分は消します -->
 
-  </main>
+          <!-- ▼▼ 作品2 ▼▼ -->
+          <a class="work glass show" href="https://unityroom.com/games/genkai_ai">
+            <div class="thumb">
+              <img src="genkai_ai_ss1.png" alt="genkai_ai_ss2.png">
+            </div>
+            <div class="body">
+              <h3>限界AIマネジメント（学内ゲームジャム 2026）</h3>
+              <p class="meta">制作期間：三日間<br>担当：プログラム</p>
+              <p>AIを使用して業務効率（業績）を上げつつ、AIに依存して自分で考える能力を衰えさせないようにうまくコントロールしてゴールを目指すゲームです！</p>
+              <p class="more">プレイはこちら！(Unityroom)</p>
+            </div>
+          </a>
 
-  <footer>
-    <!-- ▼ 名前 -->
-    <p>© kyoooosan</p>
-  </footer>
+          <!-- ▼▼ 作品3 ▼▼ -->
+          <a class="work glass show">
+            <div class="thumb">
+              <!-- <img src="work3.png" alt="作品3のゲーム画面"> -->
+            </div>
+            <div class="body">
+              <h3>準備中</h3>
+              <p class="meta">近日公開予定...</p>
+            </div>
+          </a>
 
+          <!-- ▼▼ 作品4 ▼▼ -->
+          <a class="work glass show">
+            <div class="thumb">
+              <!-- <img src="work4.png" alt="作品4のゲーム画面"> -->
+            </div>
+            <div class="body">
+              <h3>準備中</h3>
+              <p class="meta">近日公開予定...</p>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2 class="show">Git</h2>
+        <!-- ▼ 「ユーザー名」を自分のGitHubユーザー名に変えます（2か所） -->
+        <div class="panel glass show">
+          <p>GitHub：<a href="https://github.com/kyoooosan">kyoooosan</a></p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <!-- ▼ 名前 -->
+      <p>© kyoooosan</p>
+    </footer>
+  </div>
+
+  <!-- ここから下は動きの仕組みです。触らなくて大丈夫です -->
+  <script>
+    /* スクロールに合わせて表示 */
+    const items = document.querySelectorAll(".show");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.1 });
+      items.forEach((el) => io.observe(el));
+    } else {
+      items.forEach((el) => el.classList.add("on"));
+    }
+
+    /* ガラスに付く雨粒 */
+    const RAIN = {
+      amount: 0.6,   // ▼ 水滴の量（0.5で半分、2で倍）
+      speed: 1     // ▼ 流れ落ちる速さ
+    };
+
+    (() => {
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      // 水滴の絵を1枚だけ作って使い回す（上が暗く、下が明るいのは景色が逆さに映るため）
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 64;
+      {
+        const c = sprite.getContext("2d");
+        c.beginPath();
+        c.arc(32, 32, 30, 0, 7);
+        c.clip();
+        let g = c.createLinearGradient(0, 2, 0, 62);
+        g.addColorStop(0, "rgba(0,6,4,.85)");
+        g.addColorStop(.5, "rgba(48,92,74,.6)");
+        g.addColorStop(1, "rgba(196,235,215,.85)");
+        c.fillStyle = g;
+        c.fillRect(0, 0, 64, 64);
+        g = c.createRadialGradient(32, 32, 22, 32, 32, 30);
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(1, "rgba(0,8,5,.5)");
+        c.fillStyle = g;
+        c.fillRect(0, 0, 64, 64);
+        c.fillStyle = "rgba(255,255,255,.9)";
+        c.beginPath();
+        c.ellipse(22, 17, 6, 4, -.6, 0, 7);
+        c.fill();
+      }
+      const drop = (c, x, y, r, tall) => c.drawImage(sprite, x - r, y - r * tall, r * 2, r * 2 * tall);
+
+      class Pane {
+        constructor(el) {
+          this.el = el;
+          this.seen = false;
+          this.canvas = document.createElement("canvas");
+          this.canvas.setAttribute("aria-hidden", "true");
+          el.prepend(this.canvas);
+          this.ctx = this.canvas.getContext("2d");
+          this.layer = document.createElement("canvas");
+          this.lctx = this.layer.getContext("2d");
+        }
+        reset() {
+          const w = this.el.clientWidth, h = this.el.clientHeight;
+          if (!w || !h || (w === this.w && h === this.h)) return;
+          this.w = w;
+          this.h = h;
+          const s = Math.min(devicePixelRatio || 1, 2);
+          for (const c of [this.canvas, this.layer]) { c.width = w * s; c.height = h * s; }
+          this.ctx.setTransform(s, 0, 0, s, 0, 0);
+          this.lctx.setTransform(s, 0, 0, s, 0, 0);
+          this.beads = [];
+          this.max = Math.round(w * h / 480 * RAIN.amount);
+          while (this.beads.length < this.max) this.addBead();
+          this.runs = [];
+          const n = Math.max(1, Math.round(w / 130 * RAIN.amount));
+          for (let i = 0; i < n; i++) this.runs.push(this.newRun(rand(0, h)));
+          this.draw();
+        }
+        addBead(x = rand(0, this.w), y = rand(0, this.h), r) {
+          r = r || (Math.random() < .05 ? rand(3.5, 6.5) : rand(.7, 2.6));
+          const b = { x, y, r };
+          this.beads.push(b);
+          drop(this.lctx, x, y, r, 1.1);
+        }
+        newRun(y = -10) {
+          return { x: rand(6, this.w - 6), y, r: rand(3.5, 6), v: 0, wait: rand(0, 160), next: rand(8, 24) };
+        }
+        wipe(x, y, r) {
+          const c = this.lctx;
+          c.globalCompositeOperation = "destination-out";
+          c.beginPath();
+          c.arc(x, y, r, 0, 7);
+          c.fill();
+          c.globalCompositeOperation = "source-over";
+        }
+        step() {
+          this.runs.forEach((d, i) => {
+            if (d.wait > 0) { d.wait--; return; }          // しばらく止まってから流れる
+            d.v = Math.min(d.v + .06, d.r * .55) * (Math.random() < .012 ? 0 : 1);
+            const move = d.v * RAIN.speed;
+            if (d.v === 0) d.wait = rand(10, 90);
+            d.y += move;
+            d.x += Math.sin(d.y / 17 + i) * .14 * move;
+            // 通り道の水滴を巻き込む
+            this.beads = this.beads.filter((b) => {
+              const hit = Math.abs(b.x - d.x) < d.r + b.r * .5 && Math.abs(b.y - d.y) < d.r + b.r + move;
+              if (hit) this.wipe(b.x, b.y, b.r * 1.3);
+              return !hit;
+            });
+            // 後ろに小さな水滴を残す
+            d.next -= move;
+            if (d.next <= 0) {
+              this.addBead(d.x + rand(-1, 1), d.y - d.r * 2.6, rand(.7, 1.8));
+              d.next = rand(8, 26);
+            }
+            if (d.y > this.h + 20) this.runs[i] = this.newRun();
+          });
+          if (this.beads.length < this.max) this.addBead();
+        }
+        draw() {
+          const c = this.ctx;
+          c.clearRect(0, 0, this.w, this.h);
+          c.drawImage(this.layer, 0, 0, this.w, this.h);
+          for (const d of this.runs) drop(c, d.x, d.y, d.r, 1.15 + d.v * .14);
+        }
+      }
+
+      const panes = [...document.querySelectorAll(".glass")].map((el) => new Pane(el));
+      panes.forEach((p) => p.reset());
+
+      if ("ResizeObserver" in window) {
+        const ro = new ResizeObserver(() => panes.forEach((p) => p.reset()));
+        panes.forEach((p) => ro.observe(p.el));
+      }
+      // 画面に見えているパネルだけ動かして、負荷をおさえる
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          panes.find((p) => p.el === e.target).seen = e.isIntersecting;
+        }));
+        panes.forEach((p) => io.observe(p.el));
+      } else {
+        panes.forEach((p) => { p.seen = true; });
+      }
+
+      let last = 0;
+      const loop = (t) => {
+        requestAnimationFrame(loop);
+        if (still.matches || t - last < 30) return;
+        last = t;
+        panes.forEach((p) => { if (p.seen && p.w) { p.step(); p.draw(); } });
+      };
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
